@@ -1,0 +1,37 @@
+= Eliza, Quarkus Chatbot
+
+The chatbot is using https://docs.quarkiverse.io/quarkus-langchain4j/.
+It listens on port `HOST/8080/message/{NESSAGE}` and retrieves inputs.
+
+Please note that the evaluation takes place on Huggingfaces whereas the key is needed.
+(Hopefully the quota holds, otherwise we might have operational problems.)
+
+== quarkus-langchain4j
+
+Find more information under https://docs.quarkiverse.io/quarkus-langchain4j/dev/ai-services.html how to configure.
+
+=== Eliza
+
+Some Eliza related resources gathered during the preparation of this demo:
+
+* Wikipedia: https://en.wikipedia.org/wiki/ELIZA
+
+=== Credits
+
+The idea of this project bases on https://github.com/neomatrix369/chatbot-conversations -&gt; Eliza
+
+== Adaptions to insert monitoring, tracing and logging
+
+Under the tag 0.0.2-monitoringtracinglogging, metrics are exposed via prometheus, logging via the quarkus-logger and tracing by autoinstrumentation with opentelemetry.
+
+=== Exposing metrics for being scraped by prometheus
+
+Exposing standard prometheus metrics is straight forward just by adding a maven dependency:
+
+[source,xml]
+----
+<dependency>
+    <groupId>io.quarkus</groupId>
+    <artifactId>quarkus-micrometer-registry-prometheus</artifactId>
+</dependency>
+----

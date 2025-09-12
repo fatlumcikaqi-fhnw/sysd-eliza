@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+    <title>Eliza Messages</title>
+</head>
+
+<body>
+
+    <h1>Output of Eliza Chatbot</h1>
+    <p>On this website, you see the messages of Eliza with Timestamps, regularly generated:</p>
+    <p>
+        <ul>
+        {#each messages}
+            <li>{it.key}: {it.value}</li>
+        {/each}
+        </ul>
+    </p>
+
+</body>
+
+</html>
+
