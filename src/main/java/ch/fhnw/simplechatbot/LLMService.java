@@ -18,9 +18,9 @@ public class LLMService {
     // setting model name to be used on Huggingface
     //    Important: the model needs to be available via the Huggingface inference provider
     //    The following query lists these: https://huggingface.co/models?inference_provider=hf-inference&pipeline_tag=text-generation&sort=trending
-    private static final String MODEL_NAME = "microsoft/Phi-3-mini-4k-instruct";
+    private static final String MODEL_NAME = "Qwen/Qwen2.5-VL-7B-Instruct";
     // setting API URL for Huggingface - docs: https://huggingface.co/docs/inference-providers/en/tasks/chat-completion
-    private static final String API_URL = "https://router.huggingface.co/hf-inference/models/" + MODEL_NAME + "/v1/chat/completions";
+    private static final String API_URL = "https://router.huggingface.co/hyperbolic/v1/chat/completions";
 
     @ConfigProperty(name = "huggingface_api_token")
     String API_TOKEN;
