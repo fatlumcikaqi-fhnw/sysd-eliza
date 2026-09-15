@@ -4,7 +4,28 @@ The chatbot is using https://docs.quarkiverse.io/quarkus-langchain4j/.
 It listens on port `HOST/8080/message/{NESSAGE}` and retrieves inputs.
 
 Please note that the evaluation takes place on Huggingfaces whereas the key is needed.
-(Hopefully the quota holds, otherwise we might have operational problems.)
+
+You need to create your own Hugging Face API Token and inject it to eliza via ENV variable "HUGGINGFACE_API_TOKEN"
+
+If you run eliza on Kubernetes, you can create a secret in the same namespace where eliza is running to inject the env var as follows:
+
+[source,bash]
+----
+kubectl create secret generic eliza-secrets \
+  --from-literal=huggingface-api-token='<your-api-access-token>' \
+  -n <your namespace>
+
+and reference the secret in the deployment of eliza
+
+[source,yaml]
+----
+...
+          env:
+            - name: HUGGINGFACE_API_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: eliza-secrets
+                  key: huggingface-api-token
 
 == quarkus-langchain4j
 
