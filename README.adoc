@@ -14,18 +14,19 @@ If you run eliza on Kubernetes, you can create a secret in the same namespace wh
 kubectl create secret generic eliza-secrets \
   --from-literal=huggingface-api-token='<your-api-access-token>' \
   -n <your namespace>
+----
 
 and reference the secret in the deployment of eliza
 
 [source,yaml]
 ----
-...
           env:
             - name: HUGGINGFACE_API_TOKEN
               valueFrom:
                 secretKeyRef:
                   name: eliza-secrets
                   key: huggingface-api-token
+----
 
 == quarkus-langchain4j
 
