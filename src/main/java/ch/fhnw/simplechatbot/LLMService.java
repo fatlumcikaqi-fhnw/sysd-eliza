@@ -15,12 +15,15 @@ import org.json.JSONObject;
 @Singleton
 public class LLMService {
     
-    // setting model name to be used on Huggingface
-    //    Important: the model needs to be available via the Huggingface inference provider
-    //    The following query lists these: https://huggingface.co/models?inference_provider=hf-inference&pipeline_tag=text-generation&sort=trending
-    private static final String MODEL_NAME = "Qwen/Qwen2.5-VL-7B-Instruct";
-    // setting API URL for Huggingface - docs: https://huggingface.co/docs/inference-providers/en/tasks/chat-completion
-    private static final String API_URL = "https://router.huggingface.co/hyperbolic/v1/chat/completions";
+    // setting model name to be used on Huggingface, with the ":cheapest" policy suffix so the
+    // router always picks whichever available provider currently charges least for this model
+    // (avoids hardcoding one provider, which breaks with 404s once that provider drops the model)
+    // Note: only providers enabled at https://hf.co/settings/inference-providers are eligible -
+    // pick a model available on one of those. Avoid "reasoning" models (gpt-oss, Qwen3, ...): they
+    // spend max_tokens on hidden reasoning first and can return an empty reply for short budgets.
+    private static final String MODEL_NAME = "meta-llama/Llama-3.1-8B-Instruct:cheapest";
+    // unified router URL (no provider hardcoded) - docs: https://huggingface.co/docs/inference-providers/en/index
+    private static final String API_URL = "https://router.huggingface.co/v1/chat/completions";
 
     @ConfigProperty(name = "huggingface_api_token")
     String API_TOKEN;
