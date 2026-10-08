@@ -24,6 +24,8 @@ public class LLMService {
     private static final String MODEL_NAME = "meta-llama/Llama-3.1-8B-Instruct:cheapest";
     // unified router URL (no provider hardcoded) - docs: https://huggingface.co/docs/inference-providers/en/index
     private static final String API_URL = "https://router.huggingface.co/v1/chat/completions";
+    private static final String NO_CREDITS_ERROR = "no remaining credits";
+    static final String NO_CREDITS_FALLBACK_ANSWER = "What remains meaningful when resources become limited?";
 
     @ConfigProperty(name = "huggingface_api_token")
     String API_TOKEN;
@@ -67,6 +69,9 @@ public class LLMService {
                 .build();
         HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
         if (response.statusCode() != 200) {
+            if (isNoCreditsError(response.body())) {
+                return NO_CREDITS_FALLBACK_ANSWER;
+            }
             throw new IOException("HuggingFace Router API error: " + response.body());
         }
         
@@ -83,5 +88,9 @@ public class LLMService {
 
         // TODO how to handle empty response from LLM?
         return "";
+    }
+
+    static boolean isNoCreditsError(String responseBody) {
+        return responseBody != null && responseBody.toLowerCase().contains(NO_CREDITS_ERROR);
     }
 }
