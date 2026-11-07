@@ -7,6 +7,8 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.json.JSONArray;
@@ -25,7 +27,15 @@ public class LLMService {
     // unified router URL (no provider hardcoded) - docs: https://huggingface.co/docs/inference-providers/en/index
     private static final String API_URL = "https://router.huggingface.co/v1/chat/completions";
     private static final String NO_CREDITS_ERROR = "no remaining credits";
-    static final String NO_CREDITS_FALLBACK_ANSWER = "What remains meaningful when resources become limited?";
+    // HTTP 402 Payment Required: HF account has no credits left
+    private static final int NO_CREDITS_STATUS = 402;
+    // rotating fallback answers when HF has no credits (no #, & or emojis: CW puts them into a URL)
+    static final List<String> NO_CREDITS_FALLBACK_ANSWERS = List.of(
+            "My brain ran out of tokens. Please insert coin.===STOP===",
+            "Out of credits. Thinking is a premium feature now.===STOP===",
+            "I would answer, but my wallet says no.===STOP===",
+            "Error 402: wisdom requires payment.===STOP===");
+    private final AtomicInteger fallbackIndex = new AtomicInteger();
 
     @ConfigProperty(name = "huggingface_api_token")
     String API_TOKEN;
@@ -69,8 +79,8 @@ public class LLMService {
                 .build();
         HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
         if (response.statusCode() != 200) {
-            if (isNoCreditsError(response.body())) {
-                return NO_CREDITS_FALLBACK_ANSWER;
+            if (response.statusCode() == NO_CREDITS_STATUS || isNoCreditsError(response.body())) {
+                return nextNoCreditsAnswer();
             }
             throw new IOException("HuggingFace Router API error: " + response.body());
         }
@@ -88,6 +98,11 @@ public class LLMService {
 
         // TODO how to handle empty response from LLM?
         return "";
+    }
+
+    String nextNoCreditsAnswer() {
+        int i = Math.floorMod(fallbackIndex.getAndIncrement(), NO_CREDITS_FALLBACK_ANSWERS.size());
+        return NO_CREDITS_FALLBACK_ANSWERS.get(i);
     }
 
     static boolean isNoCreditsError(String responseBody) {
