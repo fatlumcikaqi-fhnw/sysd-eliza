@@ -40,6 +40,9 @@ public class ChatResource {
     @Inject
     MeterRegistry registry;
 
+    @Inject
+    ChatLog chatLog;
+
     @GET
     @Produces(MediaType.TEXT_PLAIN)
     @Path("/message/{message_to_eliza}")
@@ -50,6 +53,7 @@ public class ChatResource {
                 LOG.info("Other world: " + message_to_eliza);
                 String response_from_eliza = chatGenerator.getAnswer(message_to_eliza);
                 LOG.info(COMPUTER_NAME + ": " + response_from_eliza);
+                chatLog.append(message_to_eliza, response_from_eliza);
                 registry.counter("chat_message_total", "successful", "true").increment();
                 return response_from_eliza;
             } else {
