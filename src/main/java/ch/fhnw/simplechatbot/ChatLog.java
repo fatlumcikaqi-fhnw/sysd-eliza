@@ -21,8 +21,8 @@ public class ChatLog {
 
     private static final Logger LOG = Logger.getLogger(ChatLog.class);
 
-    @ConfigProperty(name = "chatlog.dir", defaultValue = "/work/data")
-    String dir;
+    // mountPath of the PVC in the deployment
+    private static final String DIR = "/work/data";
 
     @ConfigProperty(name = "HOSTNAME", defaultValue = "local")
     String podName;
@@ -36,7 +36,7 @@ public class ChatLog {
                 .put("answer", answer)
                 + "\n";
         try {
-            Files.writeString(Path.of(dir, podName + ".jsonl"), line,
+            Files.writeString(Path.of(DIR, podName + ".jsonl"), line,
                     StandardOpenOption.CREATE, StandardOpenOption.APPEND);
         } catch (IOException e) {
             // a storage problem must not break the chat
