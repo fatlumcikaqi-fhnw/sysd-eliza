@@ -31,10 +31,10 @@ public class LLMService {
     private static final int NO_CREDITS_STATUS = 402;
     // rotating fallback answers when HF has no credits (no #, & or emojis: CW puts them into a URL)
     static final List<String> NO_CREDITS_FALLBACK_ANSWERS = List.of(
-            "My brain ran out of tokens. Please insert coin.===STOP===",
-            "Out of credits. Thinking is a premium feature now.===STOP===",
-            "I would answer, but my wallet says no.===STOP===",
-            "Error 402: wisdom requires payment.===STOP===");
+            "My brain ran out of tokens. Please insert coin.",
+            "Out of credits. Thinking is a premium feature now.",
+            "I would answer, but my wallet says no.",
+            "Error 402: wisdom requires payment.");
     private final AtomicInteger fallbackIndex = new AtomicInteger();
 
     @ConfigProperty(name = "huggingface_api_token")
