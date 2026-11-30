@@ -17,19 +17,11 @@ import org.json.JSONObject;
 @Singleton
 public class LLMService {
     
-    // setting model name to be used on Huggingface, with the ":cheapest" policy suffix so the
-    // router always picks whichever available provider currently charges least for this model
-    // (avoids hardcoding one provider, which breaks with 404s once that provider drops the model)
-    // Note: only providers enabled at https://hf.co/settings/inference-providers are eligible -
-    // pick a model available on one of those. Avoid "reasoning" models (gpt-oss, Qwen3, ...): they
-    // spend max_tokens on hidden reasoning first and can return an empty reply for short budgets.
     private static final String MODEL_NAME = "meta-llama/Llama-3.1-8B-Instruct:cheapest";
-    // unified router URL (no provider hardcoded) - docs: https://huggingface.co/docs/inference-providers/en/index
     private static final String API_URL = "https://router.huggingface.co/v1/chat/completions";
     private static final String NO_CREDITS_ERROR = "no remaining credits";
-    // HTTP 402 Payment Required: HF account has no credits left
     private static final int NO_CREDITS_STATUS = 402;
-    // rotating fallback answers when HF has no credits (no #, & or emojis: CW puts them into a URL)
+    // rotating fallback answers when HF has no credits
     static final List<String> NO_CREDITS_FALLBACK_ANSWERS = List.of(
             "My brain ran out of tokens. Please insert coin.",
             "Out of credits. Thinking is a premium feature now.",
