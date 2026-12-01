@@ -40,15 +40,7 @@ public class AskConsumer {
     @Blocking
     GenericPayload<JsonObject> onAsk(JsonObject ask) throws Exception {
         String message = ask.getString("message");
-        String answer;
-        try {
-            answer = chatGenerator.getAnswer(message);
-        } catch (Exception e) {
-            // wait before the question goes back to the queue, otherwise it comes back immediately in a loop
-            LOG.error("No answer from the LLM, retry in 5s: " + e.getMessage());
-            Thread.sleep(5000);
-            throw e;
-        }
+        String answer = chatGenerator.getAnswer(message);
         chatLog.append(message, answer);
         JsonObject reply = new JsonObject()
                 .put("id", ask.getLong("id"))
