@@ -19,7 +19,7 @@ public class ChatGenerator {
 
 
     String getAnswer(String input) throws IOException, InterruptedException {
-        LOG.info("Receiving "+input+" for handling to llm");
+        LOG.info("Receiving " + input + " for handling to llm");
         String completeOutput;
         completeOutput = llmService.chatMessage(input);
 
